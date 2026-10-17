@@ -51,7 +51,32 @@ Write a short impact note, local Markdown or in the chat, answering:
    - Postgres replication publishes an explicit list of tables between two
      writers, so a new table needs the replication step on both nodes and
      natural or UUID keys (no sequences).
-8. **How we will measure it in production.** Name the log line, metric or
+   - **Deliberate exception, not a mistake:** video loop bookkeeping (monitor
+     leases, heartbeats, queues, outboxes, replay cursors) lives in its own
+     database, `smartdocs_video_local`, on Contabo only, with no publication
+     or subscription. It changes constantly and can be rebuilt from runtime
+     events, so replicating it would only load the Finland database. Never
+     add it to replication. Owner decision, 2026-10-17; see
+     `backend/docs/architecture/data/postgres_multi_region_active_active_v3.md`.
+8. **Scalability.** Predict what happens at 10× and 100× today's load (video:
+   5, 50 and 200 cameras on one worker host; chat: users and concurrent turns).
+   - Which limit breaks first: CPU, RAM, disk, network, connection pools,
+     database locks, Firestore's ~1 sustained write/s per document, provider
+     rate limits.
+   - How it scales out: more replicas or hosts, partitioning by owner or
+     camera, leases so each item has one runner.
+   - The monthly cost at each step.
+9. **Security.**
+   - Every new endpoint, query, listener and queue checks who the caller is
+     and that they own the data; one owner never reads or changes another's
+     (Firestore rules, `owner_id` in every SQL `WHERE`).
+   - Parameterised SQL only; validate and bound inputs (size, count, rate).
+   - Secrets stay in the environment and secret sync, never in code, logs,
+     documents, briefs or tool output.
+   - New ports, network paths and service accounts get least privilege and
+     stay on the private network or behind the firewall.
+   - What data it stores or logs, for how long, and who can read it.
+10. **How we will measure it in production.** Name the log line, metric or
    probe, and record before/after numbers once it is deployed.
 
 Then build, deploy through the pipeline, measure, and report the numbers
