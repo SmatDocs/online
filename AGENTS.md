@@ -108,3 +108,21 @@ Each user test says, in plain words:
 Keep `user-tests/README.md` as the index, newest first, one line per test with
 its status. Mention the file path in your final reply. Never put credentials,
 tokens or private stream URLs in a user test.
+
+# Backend runtime readiness
+
+Applies to backend Python APIs, WebSockets and worker services. Prepare enabled
+user-facing SDKs, clients, tool registries, static graphs and prompt assets before
+reporting ready. Do not shift their import, schema or credential setup onto the
+first request, or silently repair failed startup from a request getter. Construct
+loop-owned clients on their serving loop and reuse bounded caches with the same
+provider, key, model, timeout, dimensions and configuration used by real calls.
+Necessary runtime reconnects/auth refresh and request-specific work remain bounded.
+
+Prepare heavy dependencies in their existing worker process, preserving isolation
+and process limits. Keep disabled/unconfigured capabilities explicit. Warmup must
+not invoke paid models, create provider caches, or read customer data. Do not use
+recurring paid warmup calls to compensate for client recreation. Test readiness
+failures, actual first/repeat requests, and late SDK imports/constructor misses.
+If an existing isolation/memory policy prevents preparation, document the measured
+tradeoff for an owner decision; do not claim that path is fixed.
