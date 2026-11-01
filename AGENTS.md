@@ -126,3 +126,28 @@ recurring paid warmup calls to compensate for client recreation. Test readiness
 failures, actual first/repeat requests, and late SDK imports/constructor misses.
 If an existing isolation/memory policy prevents preparation, document the measured
 tradeoff for an owner decision; do not claim that path is fixed.
+
+# OpenAI prompt changes and response continuation
+
+Owner decision, 2026-11-01: while developing an agent or changing its system
+prompt, use `use_previous_response_id=False` for the affected agent. Leave
+unrelated agents unchanged unless the task authorizes a wider policy change.
+
+- Check the final SDK request, not only the prompt file or Langfuse's pre-SDK
+  input. It must contain the current system/developer instructions, trusted
+  channel context and the intended backend history or compaction summary.
+- Test an existing conversation containing real reasoning and tool messages.
+  A fresh-chat or direct-model test can miss transformations in the real caller.
+  Confirm the primary provider succeeds; a fallback reply alone is not proof.
+- Production may enable response-ID continuation after development is complete
+  and real-path tests prove current instructions are resent on every request.
+  A stable prompt file alone is not enough. Recheck prompt updates, handoffs,
+  channel changes and compaction before enabling it; otherwise keep it off.
+- Preserve provider-valid reasoning/message/tool pairs through normalization.
+  Do not fix replay errors by deleting customer chats or silently relying on a
+  fallback. A reset needs the owner's explicit authorization.
+- Prepare clients at startup with the same continuation setting used by real
+  calls. Do not create a different SDK client on the first request.
+- Prompt caching is separate from response continuation. Measure actual cached
+  input, primary/fallback route, errors, first-token time and total time; do not
+  assume an ID guarantees cache savings or makes retained history free.
