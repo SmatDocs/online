@@ -151,3 +151,27 @@ unrelated agents unchanged unless the task authorizes a wider policy change.
 - Prompt caching is separate from response continuation. Measure actual cached
   input, primary/fallback route, errors, first-token time and total time; do not
   assume an ID guarantees cache savings or makes retained history free.
+
+# File delivery: direct access in the current interface (owner, 2026-11-16)
+
+Make every delivered file easy to open without the owner searching folders.
+This applies to PDFs, documents, spreadsheets, slides, CSVs, archives, images,
+reports and other deliverables. Adapt delivery to the actual interface.
+
+- In terminal sessions, do not assume a Markdown link to a local path is
+  clickable, and do not keep repeating it after the owner reports it fails.
+- When the owner asks to view a file from their desktop terminal, open it in
+  the appropriate installed application when available, for example with
+  `xdg-open` and its absolute path. Verify the opener succeeds and report what
+  opened. Do not open unrelated files or a large batch of windows.
+- If opening is unavailable or unsuccessful, provide an exact, ready-to-run
+  command to open that file. Do not claim it opened when it did not.
+- In interfaces known to render file links, provide a descriptive Markdown
+  link to the absolute local path. For paths with spaces, wrap the target in
+  angle brackets. Verify the file exists and update links when it moves.
+- A bare filename, folder location or custom artifact citation alone is not
+  sufficient delivery. Use the direct access method that works here, even if
+  a skill recommends a different citation format.
+- Keep local/private files local. Use existing authorized web URLs when
+  appropriate; do not upload or publish a file merely to obtain a link.
+- Pass this requirement to delegated agents too.
